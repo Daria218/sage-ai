@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Реєстрація | Sage AI</title>
 <link rel="stylesheet" href="style.css">
+<script src="js/register.js" defer></script>
 </head>
 <body>
 <header id="top">
@@ -19,11 +20,14 @@
 <main>
 <section class="auth-card" aria-labelledby="h-a">
 <h2 id="h-a">Реєстрація</h2>
-<form action="#" method="post">
-<input name="name" type="text" placeholder="Ім'я..." aria-label="Ім'я" required autocomplete="name">
-<input name="email" type="email" placeholder="Емейл..." aria-label="Емейл" required autocomplete="email">
-<input name="pass" type="password" placeholder="Пароль..." aria-label="Пароль" required autocomplete="new-password">
-<input name="pass2" type="password" placeholder="Повторити пароль..." aria-label="Повторити пароль" required autocomplete="new-password">
+<form id="register-form" action="#" method="post">
+<p class="form-msg" id="plan-info" data-type="success"></p>
+<input id="name" name="name" type="text" placeholder="Ім'я..." aria-label="Ім'я" required autocomplete="name">
+<input id="email" name="email" type="email" placeholder="Емейл..." aria-label="Емейл" required autocomplete="email">
+<input id="pass" name="pass" type="password" placeholder="Пароль..." aria-label="Пароль" required autocomplete="new-password">
+<input id="pass2" name="pass2" type="password" placeholder="Повторити пароль..." aria-label="Повторити пароль" required autocomplete="new-password">
+<p class="field-msg" id="pass-msg"></p>
+<p class="form-msg" id="reg-msg" role="alert"></p>
 <div class="actions">
 <a class="btn alt" href="main.html">Назад</a>
 <button class="btn" type="submit">Зареєструватися</button>
