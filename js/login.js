@@ -39,3 +39,27 @@ function onSubmit(event) {
 }
 
 form.addEventListener("submit", onSubmit);
+
+const hint = document.getElementById("login-hint");
+const LOGIN_FORMAT = /^(?:[^\s@]+@[^\s@]+\.[^\s@]+|[\p{L}\d_'’-]{3,})$/u;
+
+function validateLoginFormat() {
+  const value = loginInput.value.trim();
+  let error = "";
+  if (value === "") {
+    error = "Введіть ім'я або емейл.";
+  } else if (!LOGIN_FORMAT.test(value)) {
+    error = "Це має бути емейл або ім'я від 3 символів без пробілів.";
+  }
+  hint.textContent = error;
+  loginInput.setAttribute("aria-invalid", String(error !== ""));
+}
+
+function clearLoginErrors() {
+  hint.textContent = "";
+  loginInput.removeAttribute("aria-invalid");
+  showMessage("", "");
+}
+
+loginInput.addEventListener("blur", validateLoginFormat);
+loginInput.addEventListener("focus", clearLoginErrors);
