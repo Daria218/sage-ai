@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Вхід | Sage AI</title>
 <link rel="stylesheet" href="style.css">
+<script src="js/login.js" defer></script>
 </head>
 <body>
 <header id="top">
@@ -19,10 +20,12 @@
 <main>
 <section class="auth-card" aria-labelledby="h-a">
 <h2 id="h-a">Вхід</h2>
-<form action="#" method="post">
-<input name="login" type="text" placeholder="Ім'я або емейл..." aria-label="Ім'я або емейл" required autocomplete="username">
-<input name="pass" type="password" placeholder="Пароль..." aria-label="Пароль" required autocomplete="current-password">
+<form id="login-form" action="#" method="post" novalidate>
+<input id="login" name="login" type="text" placeholder="Ім'я або емейл..." aria-label="Ім'я або емейл" required autocomplete="username">
+<p class="field-msg" id="login-hint"></p>
+<input id="pass" name="pass" type="password" placeholder="Пароль..." aria-label="Пароль" required autocomplete="current-password">
 <p><a href="#">Забули пароль?</a></p>
+<p class="form-msg" id="login-msg" role="alert"></p>
 <div class="actions">
 <a class="btn alt" href="main.html">Назад</a>
 <button class="btn" type="submit">Увійти</button>
