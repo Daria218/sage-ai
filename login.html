@@ -20,7 +20,11 @@
 <main>
 <section class="auth-card" aria-labelledby="h-a">
 <h2 id="h-a">Вхід</h2>
-<form id="login-form" action="#" method="post" novalidate>
+<form id="login-form" action="#" method="post" novalidate> 
+<select id="role" name="role" aria-label="Вхід як">
+<option value="user">Користувач</option>
+<option value="admin">Адміністратор</option>
+</select>
 <input id="login" name="login" type="text" placeholder="Ім'я або емейл..." aria-label="Ім'я або емейл" required autocomplete="username">
 <p class="field-msg" id="login-hint"></p>
 <input id="pass" name="pass" type="password" placeholder="Пароль..." aria-label="Пароль" required autocomplete="current-password">

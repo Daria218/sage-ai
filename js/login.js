@@ -4,6 +4,8 @@ const form = document.getElementById("login-form");
 const loginInput = document.getElementById("login");
 const passInput = document.getElementById("pass");
 const message = document.getElementById("login-msg");
+const hint = document.getElementById("login-hint");
+const roleSelect = document.getElementById("role");
 
 /* Наперед задані облікові записи */
 const ACCOUNTS = {
@@ -17,30 +19,49 @@ function showMessage(text, type) {
   message.dataset.type = type;
 }
 
-/* Шукає акаунт за емейлом або іменем і перевіряє пароль */ 
+/* Шукає акаунт за емейлом або іменем і перевіряє пароль */
 function findAccount(list, login, pass) {
   const l = login.trim().toLowerCase();
   return list.find(a => (a.email === l || a.name.toLowerCase() === l) && a.pass === pass);
 }
 
-function onSubmit(event) {
-  event.preventDefault(); 
-  if (!loginInput.value.trim() || !passInput.value) {
-    showMessage("Заповніть обидва поля.", "error");
-    return;
-  }
-  const account = findAccount(ACCOUNTS.user, loginInput.value, passInput.value);
-  if (!account) {
-    showMessage("Неправильний логін або пароль.", "error");
-    return;
-  }
-  showMessage(`Вітаємо, ${account.name}! Переходимо до кабінету...`, "success");
-  setTimeout(() => { window.location.href = "cadinet.html"; }, 1200);
+/* Створює обробник входу для конкретного списку акаунтів і сторінки*/
+function makeLoginHandler(list, page) {
+  return function (event) {
+    event.preventDefault(); // не перезавантажувати сторінку
+    if (!loginInput.value.trim() || !passInput.value) {
+      showMessage("Заповніть обидва поля.", "error");
+      return;
+    }
+    const account = findAccount(list, loginInput.value, passInput.value);
+    if (!account) {
+      showMessage("Невірний логін або пароль.", "error");
+      return;
+    }
+    showMessage(`Вітаємо, ${account.name}! Переходимо...`, "success");
+    setTimeout(() => { window.location.href = page; }, 1200);
+  };
 }
 
-form.addEventListener("submit", onSubmit);
+/* Різні функції для різних виборів користувача */
+const HANDLERS = {
+  user: makeLoginHandler(ACCOUNTS.user, "cadinet.html"),
+  admin: makeLoginHandler(ACCOUNTS.admin, "admin.html")
+};
 
-const hint = document.getElementById("login-hint");
+/* Подія 1: submit */
+let currentHandler = HANDLERS[roleSelect.value];
+form.addEventListener("submit", currentHandler);
+
+/* Подія 2: change */
+roleSelect.addEventListener("change", () => {
+  form.removeEventListener("submit", currentHandler);
+  currentHandler = HANDLERS[roleSelect.value];
+  form.addEventListener("submit", currentHandler);
+  showMessage("", "");
+});
+
+/* Подія 3: перевіряє формат логіна */
 const LOGIN_FORMAT = /^(?:[^\s@]+@[^\s@]+\.[^\s@]+|[\p{L}\d_'’-]{3,})$/u;
 
 function validateLoginFormat() {
