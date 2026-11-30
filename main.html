@@ -52,14 +52,7 @@
 
 <section id="demo" class="demo" aria-labelledby="h-demo">
 <h2 id="h-demo">Запитай <strong>Sage</strong></h2>
-<form class="ask" action="#" method="get">
-<input name="q" type="search" placeholder="Введи тему, наприклад «аналітика»..." aria-label="Тема запиту">
-<button class="btn" type="submit">Запитати</button>
-</form>
-<div class="result">
-<div class="ph" aria-hidden="true">Фото</div>
-<div><h3>Аналітика даних</h3><p>Короткий опис...</p></div>
-</div>
+<div id="ask-root"></div>
 </section>
 
 <section id="reviews" class="reviews" aria-labelledby="h-rev">
@@ -88,5 +81,9 @@
 <p>Sage AI &middot; Розділи &middot; Контакти &middot; Соцмережі</p>
 </footer>
 <a class="up" href="#top" aria-label="Нагору">&uarr;</a>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script type="text/babel" src="js/ask.jsx"></script>
 </body>
 </html>
