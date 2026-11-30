@@ -205,3 +205,94 @@ input[aria-invalid="true"]{border-color:#E5546F}
   opacity: .6;
   cursor: not-allowed
 }
+
+/* Віджет «Запитай Sage» */
+.ask-widget {
+  max-width: 640px;
+  margin: 0 auto
+}
+
+.result.answer {
+  align-items: flex-start;
+  margin: 0 auto 16px
+}
+
+.result.answer h3 {
+  margin-bottom: 4px
+}
+
+.answer-desc {
+  color: var(--mu);
+  font-style: italic
+}
+
+.thumb {
+  flex: 0 0 110px;
+  width: 110px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 12px
+}
+
+.loader-box {
+  text-align: center;
+  padding: 24px
+}
+
+.loader {
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 12px;
+  border: 5px solid var(--lp);
+  border-top-color: var(--dp);
+  border-radius: 50%;
+  animation: spin 1s linear infinite
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg)
+  }
+}
+
+@media (min-width:701px) {
+  .ask {
+    flex-direction: row
+  }
+}
+
+.ask :disabled {
+  opacity: .6;
+  cursor: not-allowed
+}
+
+.related {
+  margin-top: 16px;
+  text-align: center
+}
+
+.related ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center
+}
+
+.chip {
+  padding: 6px 14px;
+  border: 2px solid var(--pur);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  cursor: pointer
+}
+
+.chip:hover {
+  background: var(--lp)
+}
+
+.chip:disabled {
+  opacity: .6;
+  cursor: not-allowed
+}
