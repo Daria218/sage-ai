@@ -76,13 +76,24 @@ function Loader() {
   );
 }
 
+const GEO_URL = "https://geocoding-api.open-meteo.com/v1/search";
+
 class WeatherApp extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { place: KYIV, days: [], isLoading: false, error: "" };
+    this.state = { query: "Київ", place: KYIV, days: [], isLoading: false, error: "" };
+    this.onChange = this.onChange.bind(this);
+    this.onSubmit = this.onSubmit.bind(this);
   }
   componentDidMount() {
     this.loadForecast(KYIV);
+  }
+  onChange(e) {
+    this.setState({ query: e.target.value });
+  }
+  onSubmit(e) {
+    e.preventDefault();
+    this.search();
   }
   async loadForecast(place) {
     this.setState({ isLoading: true, error: "", place: place });
@@ -98,11 +109,38 @@ class WeatherApp extends React.Component {
       this.setState({ isLoading: false });
     }
   }
+  /* Пошук міста за назвою, а потім запит прогнозу */
+  async search() {
+    if (this.state.isLoading) return; 
+    const name = this.state.query.trim();
+    if (name.length < 2) {
+      this.setState({ error: "Введіть назву міста (від 2 символів)." });
+      return;
+    }
+    this.setState({ isLoading: true, error: "" });
+    try {
+      const geo = await fetchJson(
+        `${GEO_URL}?name=${encodeURIComponent(name)}&count=1&language=uk&format=json`
+      );
+      if (!geo.results || geo.results.length === 0) {
+        throw new Error(`Місто «${name}» не знайдено.`);
+      }
+      const r = geo.results[0];
+      await this.loadForecast({ name: r.name, lat: r.latitude, lon: r.longitude });
+    } catch (err) {
+      this.setState({ days: [], error: err.message, isLoading: false });
+    }
+  }
   render() {
-    const { place, days, isLoading, error } = this.state;
+    const { query, place, days, isLoading, error } = this.state;
     return (
       <section className="weather">
         <h1>Погода на кілька днів</h1>
+        <form className="weather-form" onSubmit={this.onSubmit}>
+          <input type="text" value={query} onChange={this.onChange}
+                 disabled={isLoading} aria-label="Місто" placeholder="Місто..." />
+          <button className="btn" type="submit" disabled={isLoading}>Показати</button>
+        </form>
         {isLoading ? <Loader /> : null}
         {error ? <p className="form-msg" data-type="error" role="alert">{error}</p> : null}
         {!isLoading && days.length > 0 ? <h2>{place.name}</h2> : null}
