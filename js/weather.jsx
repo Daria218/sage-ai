@@ -36,18 +36,77 @@ function ForecastList(props) {
   );
 }
 
-const SAMPLE = [
-  { date: "2026-12-01", code: 3, max: 2, min: -1, rain: 0 },
-  { date: "2026-12-02", code: 61, max: 4, min: 1, rain: 3.2 },
-  { date: "2026-12-03", code: 71, max: -1, min: -4, rain: 1.5 }
-];
+const KYIV = { name: "Київ", lat: 50.4501, lon: 30.5234 };
+const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
+
+async function fetchJson(url, timeoutMs = 8000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) throw new Error(`Сервер відповів помилкою (статус ${res.status}).`);
+    return await res.json();
+  } catch (err) {
+    if (err.name === "AbortError") throw new Error("Сервер не відповів вчасно (таймаут).");
+    if (err instanceof TypeError) throw new Error("Немає з'єднання з інтернетом або сервер недоступний.");
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function toDays(data) {
+  if (!data || !data.daily) throw new Error("Сервер повернув некоректні дані.");
+  const d = data.daily;
+  return d.time.map((date, i) => ({
+    date: date,
+    code: d.weather_code[i],
+    max: Math.round(d.temperature_2m_max[i]),
+    min: Math.round(d.temperature_2m_min[i]),
+    rain: d.precipitation_sum[i]
+  }));
+}
+
+function Loader() {
+  return (
+    <div className="loader-box" role="status">
+      <div className="loader" aria-hidden="true"></div>
+      <p>Завантаження прогнозу...</p>
+    </div>
+  );
+}
 
 class WeatherApp extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { place: KYIV, days: [], isLoading: false, error: "" };
+  }
+  componentDidMount() {
+    this.loadForecast(KYIV);
+  }
+  async loadForecast(place) {
+    this.setState({ isLoading: true, error: "", place: place });
+    try {
+      const url = `${FORECAST_URL}?latitude=${place.lat}&longitude=${place.lon}`
+        + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum"
+        + "&timezone=auto&forecast_days=7";
+      const data = await fetchJson(url);
+      this.setState({ days: toDays(data) });
+    } catch (err) {
+      this.setState({ days: [], error: err.message });
+    } finally {
+      this.setState({ isLoading: false });
+    }
+  }
   render() {
+    const { place, days, isLoading, error } = this.state;
     return (
       <section className="weather">
         <h1>Погода на кілька днів</h1>
-        <ForecastList days={SAMPLE} />
+        {isLoading ? <Loader /> : null}
+        {error ? <p className="form-msg" data-type="error" role="alert">{error}</p> : null}
+        {!isLoading && days.length > 0 ? <h2>{place.name}</h2> : null}
+        {!isLoading ? <ForecastList days={days} /> : null}
       </section>
     );
   }
