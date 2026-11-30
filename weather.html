@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Погода | Sage AI</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+<nav aria-label="Основна навігація">
+<a class="logo" href="main.html"><img src="img/logo.svg" alt="Логотип Sage AI">Sage AI</a>
+<a href="main.html">Головна</a>
+<a href="pricing.html">Тарифи</a>
+<a href="weather.html" aria-current="page">Погода</a>
+<a class="btn alt small" href="login.html">Увійти</a>
+<a class="btn small" href="register.html">Спробувати</a>
+</nav>
+</header>
+<main>
+<div id="root"></div>
+</main>
+<footer>
+<span class="lang">UA / EN</span>
+<p>&copy; 2026 Sage AI. Навчальний проєкт.</p>
+</footer>
+<a class="up" href="#top" aria-label="Нагору">&uarr;</a>
+
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script type="text/babel" src="js/weather.jsx"></script>
+</body>
+</html>
