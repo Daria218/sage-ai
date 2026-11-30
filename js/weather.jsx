@@ -30,7 +30,7 @@ function DayCard(props) {
 
 function ForecastList(props) {
   return (
-    <div className="forecast">
+    <div className="forecast" onScroll={props.onScroll} tabIndex={0} role="region" aria-label="Прогноз погоди">
       {props.days.map(day => <DayCard key={day.date} day={day} />)}
     </div>
   );
@@ -81,10 +81,11 @@ const GEO_URL = "https://geocoding-api.open-meteo.com/v1/search";
 class WeatherApp extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { query: "Київ", place: KYIV, days: [], isLoading: false, error: "" };
+    this.state = { query: "Київ", place: KYIV, days: [], visible: 7, isLoading: false, error: "" };
     this.onChange = this.onChange.bind(this);
     this.onSubmit = this.onSubmit.bind(this);
     this.locate = this.locate.bind(this);
+    this.onScroll = this.onScroll.bind(this);
   }
   componentDidMount() {
     this.loadForecast(KYIV);
@@ -97,11 +98,11 @@ class WeatherApp extends React.Component {
     this.search();
   }
   async loadForecast(place) {
-    this.setState({ isLoading: true, error: "", place: place });
+    this.setState({ isLoading: true, error: "", place: place, visible: 7 });
     try {
       const url = `${FORECAST_URL}?latitude=${place.lat}&longitude=${place.lon}`
         + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum"
-        + "&timezone=auto&forecast_days=7";
+        + "&timezone=auto&forecast_days=16";
       const data = await fetchJson(url);
       this.setState({ days: toDays(data) });
     } catch (err) {
@@ -153,8 +154,16 @@ class WeatherApp extends React.Component {
       { timeout: 8000 }
     );
   }
+  /* Підвантаження наступних днів */
+  onScroll(e) {
+    const el = e.currentTarget;
+    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 40;
+    if (atEnd && this.state.visible < this.state.days.length) {
+      this.setState(s => ({ visible: Math.min(s.visible + 3, s.days.length) }));
+    }
+  }
   render() {
-    const { query, place, days, isLoading, error } = this.state;
+    const { query, place, days, visible, isLoading, error } = this.state;
     return (
       <section className="weather">
         <h1>Погода на кілька днів</h1>
@@ -167,7 +176,7 @@ class WeatherApp extends React.Component {
         {isLoading ? <Loader /> : null}
         {error ? <p className="form-msg" data-type="error" role="alert">{error}</p> : null}
         {!isLoading && days.length > 0 ? <h2>{place.name}</h2> : null}
-        {!isLoading ? <ForecastList days={days} /> : null}
+        {!isLoading ? <ForecastList days={days.slice(0, visible)} onScroll={this.onScroll} /> : null}
       </section>
     );
   }
