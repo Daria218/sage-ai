@@ -168,3 +168,16 @@ body.home{--dp:#7B58EC;--pur:#C9B8FF}
 .form-msg[data-type="success"]{background:#DDF5EC;color:#14694D}
 .field-msg:empty,.form-msg:empty{display:none}
 input[aria-invalid="true"]{border-color:#E5546F}
+
+/* Віджет погоди */
+.weather{max-width:760px;margin:0 auto;padding:32px 5%}
+.weather h1{text-align:center}
+.weather h2{margin-bottom:16px}
+.forecast{display:flex;gap:12px;overflow-x:auto;padding:8px 4px 16px;scroll-snap-type:x proximity}
+.day-card{flex:0 0 150px;padding:14px;border:3px solid var(--pur);border-radius:18px;text-align:center;background:#fff;scroll-snap-align:start}
+.day-card:nth-child(3n+2){border-color:var(--pink)}
+.day-card:nth-child(3n){border-color:var(--blue)}
+.day-card h3{font-size:1rem}
+.day-icon{font-size:2.2rem;margin-bottom:4px}
+.day-temp{font-weight:800;color:var(--dp)}
+.day-extra{margin-bottom:0;color:var(--mu);font-size:.9rem}
