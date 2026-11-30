@@ -84,6 +84,7 @@ class WeatherApp extends React.Component {
     this.state = { query: "Київ", place: KYIV, days: [], isLoading: false, error: "" };
     this.onChange = this.onChange.bind(this);
     this.onSubmit = this.onSubmit.bind(this);
+    this.locate = this.locate.bind(this);
   }
   componentDidMount() {
     this.loadForecast(KYIV);
@@ -131,6 +132,27 @@ class WeatherApp extends React.Component {
       this.setState({ days: [], error: err.message, isLoading: false });
     }
   }
+  /* Geolocation API */
+  locate() {
+    if (this.state.isLoading) return;
+    if (!navigator.geolocation) {
+      this.setState({ error: "Ваш браузер не підтримує геолокацію." });
+      return;
+    }
+    this.setState({ isLoading: true, error: "" });
+    navigator.geolocation.getCurrentPosition(
+      pos => this.loadForecast({
+        name: "Ваше місцезнаходження",
+        lat: pos.coords.latitude,
+        lon: pos.coords.longitude
+      }),
+      err => this.setState({
+        isLoading: false,
+        error: err.code === 1 ? "Доступ до геолокації заборонено." : "Не вдалося визначити місцезнаходження."
+      }),
+      { timeout: 8000 }
+    );
+  }
   render() {
     const { query, place, days, isLoading, error } = this.state;
     return (
@@ -140,6 +162,7 @@ class WeatherApp extends React.Component {
           <input type="text" value={query} onChange={this.onChange}
                  disabled={isLoading} aria-label="Місто" placeholder="Місто..." />
           <button className="btn" type="submit" disabled={isLoading}>Показати</button>
+          <button className="btn alt" type="button" onClick={this.locate} disabled={isLoading}>Моя геолокація</button>
         </form>
         {isLoading ? <Loader /> : null}
         {error ? <p className="form-msg" data-type="error" role="alert">{error}</p> : null}
