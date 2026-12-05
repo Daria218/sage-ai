@@ -341,3 +341,47 @@ input[aria-invalid="true"]{border-color:#E5546F}
   margin-top: 16px;
   text-align: center
 }
+
+/* Нічна тема */
+body.night {
+  --lp: #241F3F;
+  --lpk: #2B2140;
+  --lb: #1D2B3B;
+  --tx: #EDEAF8;
+  --mu: #B7B3CE;
+  background: #15122B;
+  color: var(--tx)
+}
+
+body.night #top,
+body.night footer {
+  background: #1B1733
+}
+
+body.night .card,
+body.night details,
+body.night input,
+body.night select,
+body.night textarea,
+body.night .btn.alt,
+body.night .chip,
+body.night .result .ph,
+body.night .review-form,
+body.night .modal-box,
+body.night table {
+  background: #1E1A38;
+  color: var(--tx)
+}
+
+body.night.home .hero,
+body.night.home .reviews {
+  background: var(--lpk)
+}
+
+body.night.home .demo {
+  background: var(--lb)
+}
+
+body.night #top nav>a:not(.logo):not(.btn):hover {
+  background: #2B2650
+}

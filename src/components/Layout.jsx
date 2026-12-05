@@ -9,7 +9,7 @@ const NAV = [
   ["/#reviews", "Відгуки"]
 ];
 
-/* Спільна оболонка сторінки*/
+/* Спільна оболонка сторінки */
 function Layout({ title, bodyClass, theme, user, active, withAsk, children }) {
   const classes = [bodyClass, theme === "dark" ? "night" : ""].filter(Boolean).join(" ");
   return (

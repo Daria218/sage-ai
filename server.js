@@ -6,11 +6,45 @@ const path = require("path");
 const express = require("express");
 const { renderPage } = require("./src/render");
 const Home = require("./src/pages/Home");
+const cookieParser = require("cookie-parser");
+const db = require("./db");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.static(path.join(__dirname, "public")));
+app.use(cookieParser());
+
+/* Динамічна тема */
+function nightByClock() {
+  const hour = new Date().getHours();
+  return hour >= 21 || hour < 7;
+}
+app.use((req, res, next) => {
+  const saved = req.cookies.theme;
+  req.theme = saved === "dark" || saved === "light" ? saved : (nightByClock() ? "dark" : "light");
+  next();
+});
+
+/* Повернення на сторінку, з якої натиснули */
+function backPath(req) {
+  try {
+    const url = new URL(req.get("Referer"));
+    const target = url.pathname + url.search;
+    return target.startsWith("/") && !target.startsWith("//") ? target : "/";
+  } catch (e) {
+    return "/";
+  }
+}
+app.get("/theme/:mode", (req, res) => {
+  const mode = req.params.mode;
+  if (mode === "dark" || mode === "light") {
+    res.cookie("theme", mode, { maxAge: 365 * 24 * 3600 * 1000, sameSite: "lax" });
+  } else {
+    res.clearCookie("theme");
+  }
+  res.redirect(backPath(req));
+});
 
 const ALIASES = {
   "/main.html": "/",
@@ -23,23 +57,26 @@ app.get(Object.keys(ALIASES), (req, res) => {
   res.redirect(ALIASES[req.path] + query);
 });
 
+/* Відображення сторінки */
 function showPage(req, res, Page, title, props = {}, options = {}) {
   const layout = Object.assign({ title, active: req.path, theme: req.theme, user: req.user }, options.layout);
   res.status(options.status || 200).send(renderPage(Page, layout, props));
 }
 
+const PER_PAGE = 3;
 
-const SAMPLE_REVIEWS = [
-  { id: 1, author: "Марія", rating: 5, text: "Заощадила купу часу" },
-  { id: 2, author: "Андрій", rating: 5, text: "Все працює бездоганно" },
-  { id: 3, author: "Анна", rating: 4, text: "Хороший ШІ-помічник" }
-];
+/* Головна */
+function showHome(req, res, extra = {}, status = 200) {
+  const total = db.countReviews();
+  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+  const page = Math.min(pages, Math.max(1, parseInt(req.query.page, 10) || 1));
+  const reviews = db.listReviews(PER_PAGE, (page - 1) * PER_PAGE);
+  showPage(req, res, Home, "Головна",
+    Object.assign({ reviews, page, pages, user: req.user }, extra),
+    { status, layout: { bodyClass: "home", withAsk: true, active: "/" } });
+}
 
-app.get("/", (req, res) => {
-  showPage(req, res, Home, "Головна", { reviews: SAMPLE_REVIEWS, page: 1, pages: 1 },
-    { layout: { bodyClass: "home", withAsk: true, active: "/" } });
-});
-
+app.get("/", (req, res) => showHome(req, res));
 
 app.use((req, res) => {
   res.status(404).send('Сторінку не знайдено. <a href="/">На головну</a>');
