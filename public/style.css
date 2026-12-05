@@ -296,3 +296,48 @@ input[aria-invalid="true"]{border-color:#E5546F}
   opacity: .6;
   cursor: not-allowed
 }
+
+/* Сервер */
+.inline-form {
+  display: inline-flex;
+  flex-direction: row;
+  margin: 0
+}
+
+.theme-toggle {
+  padding: 4px 8px;
+  border-radius: 10px;
+  text-decoration: none
+}
+
+.hello {
+  padding: 0 6px;
+  font-weight: 700
+}
+
+.stars {
+  margin-bottom: 4px;
+  color: #E5A63C
+}
+
+.pager {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  margin: 20px 0
+}
+
+.review-form {
+  max-width: 640px;
+  margin: 24px auto 0;
+  padding: 20px;
+  border: 3px solid var(--pink);
+  border-radius: 20px;
+  background: #fff
+}
+
+.review-hint {
+  margin-top: 16px;
+  text-align: center
+}
