@@ -8,6 +8,10 @@ const { renderPage } = require("./src/render");
 const Home = require("./src/pages/Home");
 const cookieParser = require("cookie-parser");
 const db = require("./db");
+const session = require("express-session");
+const bcrypt = require("bcryptjs");
+const Register = require("./src/pages/Register");
+const Login = require("./src/pages/Login");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -46,6 +50,18 @@ app.get("/theme/:mode", (req, res) => {
   res.redirect(backPath(req));
 });
 
+app.use(express.urlencoded({ extended: false }));
+app.use(session({
+  secret: process.env.SESSION_SECRET || "dev-secret-change-me",
+  resave: false,
+  saveUninitialized: false,
+  cookie: { httpOnly: true, sameSite: "lax", maxAge: 7 * 24 * 3600 * 1000 }
+}));
+app.use((req, res, next) => {
+  req.user = req.session.userId ? db.getUser(req.session.userId) || null : null;
+  next();
+});
+
 const ALIASES = {
   "/main.html": "/",
   "/login.html": "/login",
@@ -62,6 +78,66 @@ function showPage(req, res, Page, title, props = {}, options = {}) {
   const layout = Object.assign({ title, active: req.path, theme: req.theme, user: req.user }, options.layout);
   res.status(options.status || 200).send(renderPage(Page, layout, props));
 }
+
+const PLANS = { free: "Free", plus: "Plus", business: "Business" };
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DUMMY_HASH = bcrypt.hashSync("dummy-password", 10);
+
+function startSession(req, res, next, userId) {
+  req.session.regenerate(err => {
+    if (err) return next(err);
+    req.session.userId = userId;
+    req.session.save(err2 => (err2 ? next(err2) : res.redirect("/cabinet")));
+  });
+}
+
+app.get("/register", (req, res) => {
+  if (req.user) return res.redirect("/cabinet");
+  showPage(req, res, Register, "Реєстрація", { plan: req.query.plan, values: {} });
+});
+
+app.post("/register", (req, res, next) => {
+  const name = String(req.body.name || "").trim();
+  const email = String(req.body.email || "").trim().toLowerCase();
+  const pass = String(req.body.pass || "");
+  const pass2 = String(req.body.pass2 || "");
+  const plan = PLANS[req.body.plan] ? req.body.plan : "free";
+  const fail = message => showPage(req, res, Register, "Реєстрація",
+    { plan: req.body.plan, values: { name, email }, error: message }, { status: 400 });
+
+  if (name.length < 2) return fail("Ім'я має містити щонайменше 2 символи.");
+  if (!EMAIL_RE.test(email)) return fail("Вкажіть коректний емейл.");
+  if (pass.length < 8) return fail("Пароль має містити щонайменше 8 символів.");
+  if (pass !== pass2) return fail("Паролі не збігаються.");
+  if (db.nameOrEmailTaken(name, email)) return fail("Користувач із таким іменем або емейлом уже існує.");
+
+  const id = db.createUser(name, email, bcrypt.hashSync(pass, 10), plan); 
+  startSession(req, res, next, id);
+});
+
+app.get("/login", (req, res) => {
+  if (req.user) return res.redirect("/cabinet");
+  showPage(req, res, Login, "Вхід", { values: {} });
+});
+
+app.post("/login", (req, res, next) => {
+  const login = String(req.body.login || "").trim();
+  const pass = String(req.body.pass || "");
+  const user = login ? db.findByLogin(login) : null;
+  const ok = bcrypt.compareSync(pass, user ? user.pass_hash : DUMMY_HASH);
+  if (!user || !ok) {
+    return showPage(req, res, Login, "Вхід",
+      { values: { login }, error: "Неправильний логін або пароль." }, { status: 401 });
+  }
+  startSession(req, res, next, user.id);
+});
+
+app.post("/logout", (req, res) => {
+  req.session.destroy(() => {
+    res.clearCookie("connect.sid");
+    res.redirect("/");
+  });
+});
 
 const PER_PAGE = 3;
 
