@@ -12,6 +12,7 @@ const session = require("express-session");
 const bcrypt = require("bcryptjs");
 const Register = require("./src/pages/Register");
 const Login = require("./src/pages/Login");
+const Cabinet = require("./src/pages/Cabinet");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -137,6 +138,28 @@ app.post("/logout", (req, res) => {
     res.clearCookie("connect.sid");
     res.redirect("/");
   });
+});
+
+function requireAuth(req, res, next) {
+  if (!req.user) return res.redirect("/login");
+  next();
+}
+
+/* Кабінет */
+app.get("/cabinet", requireAuth, (req, res) => {
+  showPage(req, res, Cabinet, "Кабінет",
+    { user: req.user, reviews: db.reviewsOfUser(req.user.id), plans: PLANS });
+});
+
+app.post("/reviews", requireAuth, (req, res) => {
+  const text = String(req.body.text || "").trim();
+  const rating = parseInt(req.body.rating, 10);
+  if (text.length < 5 || text.length > 300 || !(rating >= 1 && rating <= 5)) {
+    return showHome(req, res,
+      { reviewError: "Відгук має містити від 5 до 300 символів і оцінку від 1 до 5.", reviewText: text }, 400);
+  }
+  db.addReview(req.user, rating, text);
+  res.redirect("/?page=1#reviews");
 });
 
 const PER_PAGE = 3;

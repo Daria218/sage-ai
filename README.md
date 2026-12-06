@@ -23,3 +23,16 @@ HTML5, CSS3 (flexbox, grid, медіазапити, анімації), JavaScrip
 ## Запуск
 
 Відкрийте `main.html` у браузері.
+
+## Лабораторна 5 (сервер, React SSR)
+
+- Node.js + Express, сторінки генерує React на сервері (`src/pages`, `src/components`).
+- База даних SQLite (`data/sage.db`): користувачі та відгуки; паролі зберігаються як bcrypt-хеші.
+- Реєстрація, вхід, вихід, сесії через cookie; відгуки порціями (`GET /?page=N`), нові відгуки через `POST /reviews`.
+- Нічна тема за cookie або за часом доби.
+
+## Запуск
+
+npm install
+npm start
+Відкрийте http://localhost:3000
