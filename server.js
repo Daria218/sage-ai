@@ -63,6 +63,9 @@ app.use((req, res, next) => {
   next();
 });
 
+/* REST API */
+app.use("/api", require("./api"));
+
 const ALIASES = {
   "/main.html": "/",
   "/login.html": "/login",

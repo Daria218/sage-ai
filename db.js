@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS reviews (
 );
 `);
 
+/* Початкові відгуки */
 if (db.prepare("SELECT COUNT(*) AS n FROM reviews").get().n === 0) {
   const seed = db.prepare("INSERT INTO reviews (author, rating, text) VALUES (?, ?, ?)");
   [
@@ -59,12 +60,30 @@ module.exports = {
   },
   listReviews(limit, offset) {
     return db
-      .prepare("SELECT id, author, rating, text FROM reviews ORDER BY id DESC LIMIT ? OFFSET ?")
+      .prepare(`SELECT id, user_id AS userId, author, rating, text, created_at AS createdAt
+                FROM reviews ORDER BY id DESC LIMIT ? OFFSET ?`)
       .all(limit, offset);
   },
+  getReview(id) {
+    return db
+      .prepare(`SELECT id, user_id AS userId, author, rating, text, created_at AS createdAt
+                FROM reviews WHERE id = ?`)
+      .get(id);
+  },
+  /* Додає відгук і повертає його */
   addReview(user, rating, text) {
-    db.prepare("INSERT INTO reviews (user_id, author, rating, text) VALUES (?, ?, ?, ?)")
+    const info = db
+      .prepare("INSERT INTO reviews (user_id, author, rating, text) VALUES (?, ?, ?, ?)")
       .run(user.id, user.name, rating, text);
+    return this.getReview(info.lastInsertRowid);
+  },
+  deleteReview(id) {
+    return db.prepare("DELETE FROM reviews WHERE id = ?").run(id).changes;
+  },
+  stats() {
+    const users = db.prepare("SELECT COUNT(*) AS n FROM users").get().n;
+    const r = db.prepare("SELECT COUNT(*) AS n, AVG(rating) AS avg FROM reviews").get();
+    return { users, reviews: r.n, averageRating: r.avg ? Math.round(r.avg * 10) / 10 : 0 };
   },
   reviewsOfUser(userId) {
     return db
