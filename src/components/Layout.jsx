@@ -10,7 +10,7 @@ const NAV = [
 ];
 
 /* Спільна оболонка сторінки */
-function Layout({ title, bodyClass, theme, user, active, withAsk, children }) {
+function Layout({ title, bodyClass, theme, user, active, withAsk, withMore, scripts, children }) {
   const classes = [bodyClass, theme === "dark" ? "night" : ""].filter(Boolean).join(" ");
   return (
     <html lang="uk">
@@ -59,6 +59,11 @@ function Layout({ title, bodyClass, theme, user, active, withAsk, children }) {
             <script type="text/babel" src="/js/ask.jsx"></script>
           </>
         ) : null}
+                {withMore ? <script src="/js/more-reviews.js" defer></script> : null}
+        {(scripts || []).map(s => (
+          <script key={s.src} src={s.src} type={s.babel ? "text/babel" : undefined}
+                  crossOrigin={s.cross ? "anonymous" : undefined}></script>
+        ))}
       </body>
     </html>
   );

@@ -11,6 +11,8 @@ router.get("/me", (req, res) => {
 });
 
 router.use("/reviews", require("./reviews"));
+router.use("/", require("./stats"));
+router.use("/fragments", require("./fragments"));
 router.use((req, res) => {
   res.status(404).json({ error: "Невідомий ендпоїнт API." });
 });

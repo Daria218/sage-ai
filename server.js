@@ -175,7 +175,7 @@ function showHome(req, res, extra = {}, status = 200) {
   const reviews = db.listReviews(PER_PAGE, (page - 1) * PER_PAGE);
   showPage(req, res, Home, "Головна",
     Object.assign({ reviews, page, pages, user: req.user }, extra),
-    { status, layout: { bodyClass: "home", withAsk: true, active: "/" } });
+        { status, layout: { bodyClass: "home", withAsk: true, withMore: true, active: "/" } });
 }
 
 app.get("/", (req, res) => showHome(req, res));

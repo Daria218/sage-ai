@@ -79,7 +79,7 @@ function Home({ reviews, page, pages, user, reviewError, reviewText }) {
             </article>
           ))}
         </div>
-        <nav className="pager" aria-label="Сторінки відгуків">
+                <nav className="pager" aria-label="Сторінки відгуків" data-page={page} data-pages={pages}>
           {page > 1 ? <a className="btn alt small" href={`/?page=${page - 1}#reviews`}>← Назад</a> : null}
           <span>{`Сторінка ${page} з ${pages}`}</span>
           {page < pages ? <a className="btn alt small" href={`/?page=${page + 1}#reviews`}>Далі →</a> : null}
