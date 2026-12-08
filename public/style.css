@@ -385,3 +385,63 @@ body.night.home .demo {
 body.night #top nav>a:not(.logo):not(.btn):hover {
   background: #2B2650
 }
+
+/* ===== REST API: сторінка відгуків (React Router) ===== */
+.reviews-app {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 5%
+}
+
+.reviews-app h1 {
+  text-align: center
+}
+
+.subnav {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 12px
+}
+
+.subnav a {
+  padding: 6px 14px;
+  border-radius: 10px;
+  text-decoration: none
+}
+
+.subnav a.active {
+  background: var(--pur);
+  color: #fff
+}
+
+.stats-line {
+  text-align: center;
+  color: var(--mu)
+}
+
+.reviews-app .grid {
+  margin-bottom: 20px
+}
+
+.reviews-app .card {
+  text-align: left
+}
+
+.load-more {
+  text-align: center
+}
+
+.detail {
+  max-width: 560px;
+  margin: 0 auto
+}
+
+.muted {
+  color: var(--mu);
+  font-size: .9rem
+}
+
+body.night .subnav a:not(.active) {
+  color: var(--tx)
+}

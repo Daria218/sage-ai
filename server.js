@@ -13,6 +13,7 @@ const bcrypt = require("bcryptjs");
 const Register = require("./src/pages/Register");
 const Login = require("./src/pages/Login");
 const Cabinet = require("./src/pages/Cabinet");
+const ReviewsPage = require("./src/pages/ReviewsPage");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -167,6 +168,17 @@ app.post("/reviews", requireAuth, (req, res) => {
 
 const PER_PAGE = 3;
 
+/* Скрипти для сторінки з React Router */
+const ROUTER_SCRIPTS = [
+  { src: "https://unpkg.com/react@18/umd/react.development.js", cross: true },
+  { src: "https://unpkg.com/react-dom@18/umd/react-dom.development.js", cross: true },
+  { src: "https://unpkg.com/@remix-run/router@1.23.3/dist/router.umd.min.js", cross: true },
+  { src: "https://unpkg.com/react-router@6.30.5/dist/umd/react-router.production.min.js", cross: true },
+  { src: "https://unpkg.com/react-router-dom@6.30.5/dist/umd/react-router-dom.production.min.js", cross: true },
+  { src: "https://unpkg.com/@babel/standalone/babel.min.js" },
+  { src: "/js/reviews-app.jsx", babel: true }
+];
+
 /* Головна */
 function showHome(req, res, extra = {}, status = 200) {
   const total = db.countReviews();
@@ -179,6 +191,10 @@ function showHome(req, res, extra = {}, status = 200) {
 }
 
 app.get("/", (req, res) => showHome(req, res));
+app.get(["/reviews", "/reviews/*splat"], (req, res) => {
+  showPage(req, res, ReviewsPage, "Усі відгуки", {},
+    { layout: { active: "/reviews", scripts: ROUTER_SCRIPTS } });
+});
 
 app.use((req, res) => {
   res.status(404).send('Сторінку не знайдено. <a href="/">На головну</a>');
